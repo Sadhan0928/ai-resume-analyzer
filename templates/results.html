@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+          filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Welcome Header -->
+
+    <div class="welcome-card">
+
+        <h1>
+            Welcome back,
+            {{ session['user_name'] }} 👋
+        </h1>
+
+        <p>
+            Your resume has been analyzed successfully.
+        </p>
+
+    </div>
+
+    <h1 class="dashboard-title">
+        🚀 AI Resume Dashboard
+    </h1>
+
+    <!-- Charts -->
+
+    <div class="charts-container">
+
+        <div class="chart-card">
+
+            <h2>ATS Score</h2>
+
+            <canvas id="atsChart"></canvas>
+
+            <h1 id="atsCounter">0%</h1>
+
+        </div>
+
+        <div class="chart-card">
+
+            <h2>Job Match Score</h2>
+
+            <canvas id="matchChart"></canvas>
+
+            <h1 id="matchCounter">0%</h1>
+
+        </div>
+
+    </div>
+
+    <!-- Skills -->
+
+    <div class="card">
+
+        <h2>✅ Detected Skills</h2>
+
+        <div class="tag-container">
+
+            {% for skill in skills %}
+
+                <span class="skill-tag">
+                    {{ skill }}
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Missing Skills -->
+
+    <div class="card">
+
+        <h2>⚠ Missing Skills</h2>
+
+        <div class="tag-container">
+
+            {% for skill in jd_missing_skills %}
+
+                <span class="missing-tag">
+                    {{ skill }}
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- AI Suggestions -->
+
+    <div class="card">
+
+        <h2>🤖 AI Suggestions</h2>
+
+        {% if suggestions %}
+
+            {% for suggestion in suggestions %}
+
+                <div class="suggestion-card">
+
+                    {{ suggestion }}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="suggestion-card">
+
+                Your resume already looks strong.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Resume Rewriter -->
+
+    <div class="card">
+
+        <h2>✍ AI Resume Rewriter</h2>
+
+        {% if rewritten_sentences %}
+
+            {% for item in rewritten_sentences %}
+
+                <div class="rewrite-card">
+
+                    <h3>Original</h3>
+
+                    <p>{{ item.original }}</p>
+
+                    <h3>Improved</h3>
+
+                    <p>{{ item.improved }}</p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="suggestion-card">
+
+                Your resume already uses strong action verbs.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Interview Questions -->
+
+    <div class="card">
+
+        <h2>🎯 Interview Preparation</h2>
+
+        {% for skill, questions in interview_questions.items() %}
+
+            <div class="question-card">
+
+                <h3>{{ skill }}</h3>
+
+                <ul>
+
+                    {% for question in questions %}
+
+                        <li>{{ question }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Cover Letter -->
+
+    <div class="card">
+
+        <h2>📝 AI Cover Letter Generator</h2>
+
+        <button
+            class="generate-btn"
+            onclick="generateCoverLetter()">
+
+            ✨ Generate AI Cover Letter
+
+        </button>
+
+        <div
+            id="loading-message"
+            style="display:none; margin-top:20px;">
+
+            🤖 Generating personalized cover letter...
+
+        </div>
+
+        <div
+            id="cover-letter-section"
+            style="display:none;">
+
+            <div class="cover-letter-card">
+
+                <pre>{{ cover_letter }}</pre>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Resume Preview -->
+
+    <div class="card">
+
+        <h2>📄 Resume Preview</h2>
+
+        <div class="resume-preview">
+
+            {% for line in extracted_text.split('\n') %}
+
+                {% if line.strip() %}
+
+                    {% if line.isupper() %}
+
+                        <div class="resume-section">
+
+                            {{ line }}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="resume-line">
+
+                            {{ line }}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Download Report -->
+
+    {% if report_ready %}
+
+    <div class="download-container">
+
+        <a href="/download-report">
+
+            <button class="download-btn">
+
+                📥 Download Professional Report
+
+            </button>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+const atsScore = {{ ats_score }};
+const matchScore = {{ match_score }};
+
+new Chart(
+    document.getElementById("atsChart"),
+    {
+        type: "doughnut",
+        data: {
+            datasets: [{
+                data: [
+                    atsScore,
+                    100 - atsScore
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: "70%"
+        }
+    }
+);
+
+new Chart(
+    document.getElementById("matchChart"),
+    {
+        type: "doughnut",
+        data: {
+            datasets: [{
+                data: [
+                    matchScore,
+                    100 - matchScore
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: "70%"
+        }
+    }
+);
+
+function animateCounter(
+    elementId,
+    target
+){
+
+    let count = 0;
+
+    const interval = setInterval(() => {
+
+        count++;
+
+        document.getElementById(
+            elementId
+        ).innerText =
+            count + "%";
+
+        if(count >= target){
+            clearInterval(interval);
+        }
+
+    }, 20);
+}
+
+animateCounter(
+    "atsCounter",
+    atsScore
+);
+
+animateCounter(
+    "matchCounter",
+    matchScore
+);
+
+function generateCoverLetter(){
+
+    document.getElementById(
+        "loading-message"
+    ).style.display = "block";
+
+    setTimeout(function(){
+
+        document.getElementById(
+            "loading-message"
+        ).style.display = "none";
+
+        document.getElementById(
+            "cover-letter-section"
+        ).style.display = "block";
+
+    }, 2000);
+}
+
+</script>
+
+</body>
+
+</html>

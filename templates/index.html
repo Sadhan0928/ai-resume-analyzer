@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static',
+          filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Resume Analyzer</h1>
+
+    <p class="subtitle">
+        Upload your resume and improve your ATS score using AI
+    </p>
+
+    <form
+        action="/upload"
+        method="POST"
+        enctype="multipart/form-data">
+
+        <div class="upload-box">
+
+            <h2>📄 Drag & Drop Resume</h2>
+
+            <p>
+                Upload PDF or DOCX
+            </p>
+
+            <input
+                type="file"
+                name="resume"
+                accept=".pdf,.docx"
+                required>
+
+            <br><br>
+
+            <textarea
+                name="job_description"
+                rows="8"
+                placeholder="Paste the Job Description here to calculate ATS match score..."
+                required></textarea>
+
+            <br><br>
+
+            <button
+                type="submit"
+                id="analyzeBtn">
+
+                🚀 Analyze Resume
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <footer class="footer">
+
+        <p>
+            AI Resume Analyzer • Built with Flask, Python and NLP
+        </p>
+
+        <p>
+            Created by Angirekula Sai Sadhan Kumar
+        </p>
+
+    </footer>
+
+</div>
+
+<script>
+
+document.querySelector("form").addEventListener(
+    "submit",
+    function(){
+
+        const btn =
+            document.getElementById(
+                "analyzeBtn"
+            );
+
+        btn.disabled = true;
+
+        let messages = [
+            "📄 Extracting resume text...",
+            "🧠 Detecting skills...",
+            "📊 Calculating ATS score...",
+            "🎯 Matching job description...",
+            "🤖 Generating AI suggestions..."
+        ];
+
+        let index = 0;
+
+        btn.innerHTML = messages[0];
+
+        const interval = setInterval(() => {
+
+            index++;
+
+            if(index < messages.length){
+
+                btn.innerHTML =
+                    messages[index];
+
+            } else {
+
+                clearInterval(interval);
+
+            }
+
+        }, 1000);
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>

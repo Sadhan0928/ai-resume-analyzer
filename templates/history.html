@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for(
+          'static',
+          filename='css/style.css'
+          ) }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Resume Analysis History</h1>
+
+    <table>
+
+        <tr>
+            <th>Resume</th>
+            <th>ATS Score</th>
+            <th>Match Score</th>
+            <th>Date</th>
+        </tr>
+
+        {% for row in history %}
+
+        <tr>
+            <td>{{ row[0] }}</td>
+            <td>{{ row[1] }}%</td>
+            <td>{{ row[2] }}%</td>
+            <td>{{ row[3] }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+</body>
+</html>
