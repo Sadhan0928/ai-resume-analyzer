@@ -1,4 +1,11 @@
-required_skills = [
+import re
+
+# =====================================================
+# Default Skills Used for ATS Evaluation
+# =====================================================
+
+DEFAULT_SKILLS = [
+
     "Python",
     "Java",
     "SQL",
@@ -9,71 +16,107 @@ required_skills = [
     "Node.js",
     "Flask",
     "Django",
-    "MongoDB",
-    "MySQL",
-    "AWS",
-    "Docker",
     "Git",
     "GitHub",
-    "Machine Learning",
-    "Data Analysis",
-    "Pandas",
-    "NumPy",
-    "TensorFlow",
-    "Scikit-learn",
+    "MySQL",
+    "MongoDB",
     "REST API",
-    "Bootstrap",
-    "Power BI"
+    "AWS",
+    "Docker",
+    "Linux"
+
 ]
 
 
+# =====================================================
+# Calculate ATS Score
+# =====================================================
+
 def calculate_ats_score(skills):
 
+    if len(DEFAULT_SKILLS) == 0:
+        return 0
+
+    matched = 0
+
+    for skill in skills:
+
+        if skill in DEFAULT_SKILLS:
+            matched += 1
+
     score = int(
-        (len(skills) / len(required_skills)) * 100
+        (matched / len(DEFAULT_SKILLS)) * 100
     )
 
-    if score > 100:
-        score = 100
+    return min(score, 100)
 
-    return score
 
+# =====================================================
+# Find Missing Skills
+# =====================================================
 
 def get_missing_skills(skills):
 
-    missing_skills = []
+    missing = []
 
-    for skill in required_skills:
+    for skill in DEFAULT_SKILLS:
 
         if skill not in skills:
-            missing_skills.append(skill)
 
-    return missing_skills
-def calculate_job_match(resume_skills, job_description):
+            missing.append(skill)
+
+    return missing
+
+
+# =====================================================
+# Calculate Job Match Score
+# =====================================================
+
+def calculate_job_match(
+    resume_skills,
+    job_description
+):
+
+    job_skills = []
+
+    job_text = job_description.lower()
+
+    for skill in DEFAULT_SKILLS:
+
+        pattern = r"\b" + re.escape(skill.lower()) + r"\b"
+
+        if re.search(pattern, job_text):
+
+            job_skills.append(skill)
 
     matched_skills = []
 
+    for skill in resume_skills:
+
+        if skill in job_skills:
+
+            matched_skills.append(skill)
+
     missing_skills = []
 
-    job_description = job_description.lower()
+    for skill in job_skills:
 
-    for skill in required_skills:
+        if skill not in resume_skills:
 
-        if skill.lower() in job_description:
+            missing_skills.append(skill)
 
-            if skill in resume_skills:
-                matched_skills.append(skill)
+    if len(job_skills) == 0:
 
-            else:
-                missing_skills.append(skill)
+        match_score = 0
 
-    total_required = len(matched_skills) + len(missing_skills)
-
-    if total_required == 0:
-        score = 0
     else:
-        score = int(
-            (len(matched_skills) / total_required) * 100
+
+        match_score = int(
+            (len(matched_skills) / len(job_skills)) * 100
         )
 
-    return score, matched_skills, missing_skills
+    return (
+        match_score,
+        matched_skills,
+        missing_skills
+    )

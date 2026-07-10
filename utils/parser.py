@@ -1,30 +1,52 @@
 import pdfplumber
-from docx import Document
+import docx
 
+
+# =====================================================
+# Extract Text From PDF
+# =====================================================
 
 def extract_text_from_pdf(file_path):
 
-    text = ""
+    extracted_text = ""
 
-    with pdfplumber.open(file_path) as pdf:
+    try:
 
-        for page in pdf.pages:
+        with pdfplumber.open(file_path) as pdf:
 
-            page_text = page.extract_text()
+            for page in pdf.pages:
 
-            if page_text:
-                text += page_text + "\n"
+                page_text = page.extract_text()
 
-    return text
+                if page_text:
 
+                    extracted_text += page_text + "\n"
+
+    except Exception as error:
+
+        print(f"PDF Error : {error}")
+
+    return extracted_text
+
+
+# =====================================================
+# Extract Text From DOCX
+# =====================================================
 
 def extract_text_from_docx(file_path):
 
-    text = ""
+    extracted_text = ""
 
-    document = Document(file_path)
+    try:
 
-    for para in document.paragraphs:
-        text += para.text + "\n"
+        document = docx.Document(file_path)
 
-    return text
+        for paragraph in document.paragraphs:
+
+            extracted_text += paragraph.text + "\n"
+
+    except Exception as error:
+
+        print(f"DOCX Error : {error}")
+
+    return extracted_text

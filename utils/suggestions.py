@@ -1,87 +1,92 @@
 import re
 
+# =====================================================
+# Generate AI Suggestions
+# =====================================================
 
 def generate_suggestions(text):
 
     suggestions = []
 
-    text_lower = text.lower()
+    rewritten_sentences = []
+
+    # -------------------------------------------------
+    # Weak Action Verbs
+    # -------------------------------------------------
 
     weak_phrases = {
+
         "worked on": "Developed and implemented",
         "responsible for": "Led and managed",
         "helped with": "Collaborated on",
         "made": "Designed and developed",
-        "did": "Executed and delivered",
+        "did": "Executed successfully",
         "created": "Engineered and implemented"
+
     }
 
-    rewritten_sentences = []
+    # -------------------------------------------------
+    # Resume Improvement Suggestions
+    # -------------------------------------------------
 
-    sentences = re.split(r'[.!?]', text)
+    if "github" not in text.lower():
 
-    for sentence in sentences:
-
-        improved = sentence
-
-        for weak, strong in weak_phrases.items():
-
-            if weak in sentence.lower():
-
-                improved = re.sub(
-                    weak,
-                    strong,
-                    sentence,
-                    flags=re.IGNORECASE
-                )
-
-        if improved != sentence:
-
-            rewritten_sentences.append({
-                "original": sentence.strip(),
-                "improved": improved.strip()
-            })
-
-    # ---------- AI Suggestions ----------
-
-    if "github" not in text_lower:
         suggestions.append(
-            "Add your GitHub profile to improve technical credibility."
+            "Add your GitHub profile to showcase your technical projects."
         )
 
-    if "linkedin" not in text_lower:
+    if "linkedin" not in text.lower():
+
         suggestions.append(
             "Add your LinkedIn profile to improve recruiter visibility."
         )
 
-    if "%" not in text:
+    if "project" not in text.lower():
+
         suggestions.append(
-            "Add measurable achievements using numbers or percentages."
+            "Include academic or personal projects to strengthen your resume."
         )
 
-    if "aws" not in text_lower:
+    if len(text.split()) < 250:
+
         suggestions.append(
-            "Consider adding cloud technologies such as AWS or Azure."
+            "Your resume appears short. Consider adding more project details and measurable achievements."
         )
 
-    if "docker" not in text_lower:
-        suggestions.append(
-            "Adding Docker or containerization experience can strengthen your profile."
-        )
+    # -------------------------------------------------
+    # Resume Rewriter
+    # -------------------------------------------------
 
-    if "deployment" not in text_lower:
-        suggestions.append(
-            "Mention deployment experience such as Render, Railway, or AWS."
-        )
+    sentences = re.split(r"[.!?]", text)
 
-    if "api" not in text_lower:
-        suggestions.append(
-            "Include REST API development experience if applicable."
-        )
+    for sentence in sentences:
 
-    if len(rewritten_sentences) == 0:
-        suggestions.append(
-            "Your resume uses strong action verbs. Great job maintaining professional language."
-        )
+        original_sentence = sentence.strip()
+
+        if original_sentence == "":
+            continue
+
+        improved_sentence = original_sentence
+
+        for weak, strong in weak_phrases.items():
+
+            if weak.lower() in improved_sentence.lower():
+
+                improved_sentence = re.sub(
+                    weak,
+                    strong,
+                    improved_sentence,
+                    flags=re.IGNORECASE
+                )
+
+        if improved_sentence != original_sentence:
+
+            rewritten_sentences.append({
+
+                "original": original_sentence,
+
+                "improved": improved_sentence
+
+            })
 
     return suggestions, rewritten_sentences

@@ -1,44 +1,84 @@
-skills_database = [
+import re
+
+# =====================================================
+# Technical Skills Database
+# =====================================================
+
+TECHNICAL_SKILLS = [
+
+    # Programming Languages
     "Python",
     "Java",
+    "C",
+    "C++",
+    "JavaScript",
+    "TypeScript",
     "SQL",
+
+    # Web Development
     "HTML",
     "CSS",
-    "JavaScript",
+    "Bootstrap",
     "React",
+    "Angular",
+    "Vue",
     "Node.js",
+    "Express.js",
     "Flask",
     "Django",
-    "MongoDB",
+
+    # Databases
     "MySQL",
+    "PostgreSQL",
+    "MongoDB",
+    "SQLite",
+
+    # Cloud
     "AWS",
-    "Docker",
-    "Git",
-    "GitHub",
-    "Machine Learning",
-    "Data Analysis",
+    "Azure",
+    "Google Cloud",
+
+    # Data Science
     "Pandas",
     "NumPy",
+    "Matplotlib",
     "TensorFlow",
     "Scikit-learn",
+
+    # Tools
+    "Git",
+    "GitHub",
+    "Docker",
+    "Linux",
+    "VS Code",
+
+    # Others
     "REST API",
-    "Bootstrap",
+    "Machine Learning",
+    "Artificial Intelligence",
+    "Data Analysis",
     "Power BI",
-    "Excel",
-    "Tableau",
-    "C++"
+    "Excel"
 ]
 
+# =====================================================
+# Extract Skills
+# =====================================================
 
 def extract_skills(text):
 
-    found_skills = []
+    detected_skills = []
 
-    text_lower = text.lower()
+    resume_text = text.lower()
 
-    for skill in skills_database:
+    for skill in TECHNICAL_SKILLS:
 
-        if skill.lower() in text_lower:
-            found_skills.append(skill)
+        pattern = r"\b" + re.escape(skill.lower()) + r"\b"
 
-    return sorted(list(set(found_skills)))
+        if re.search(pattern, resume_text):
+
+            detected_skills.append(skill)
+
+    detected_skills = sorted(list(set(detected_skills)))
+
+    return detected_skills

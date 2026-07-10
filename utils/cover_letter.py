@@ -1,27 +1,63 @@
+# =====================================================
+# AI Cover Letter Generator
+# =====================================================
+
 def generate_cover_letter(
+
     skills,
     job_description,
-    user_name="Candidate"
+    candidate_name="Candidate"
+
 ):
 
-    top_skills = ", ".join(skills[:5])
+    # -------------------------------------------------
+    # Convert Skills to Text
+    # -------------------------------------------------
+
+    if len(skills) > 0:
+
+        skill_text = ", ".join(skills)
+
+    else:
+
+        skill_text = "technical skills"
+
+    # -------------------------------------------------
+    # Company Name (Optional)
+    # -------------------------------------------------
+
+    company_name = "your company"
+
+    # Very basic company extraction
+
+    words = job_description.split()
+
+    if len(words) >= 3:
+
+        company_name = words[0]
+
+    # -------------------------------------------------
+    # Generate Cover Letter
+    # -------------------------------------------------
 
     cover_letter = f"""
 Dear Hiring Manager,
 
-I am excited to apply for the position advertised in your job posting.
+I am excited to apply for the opportunity at {company_name}.
 
-My experience with {top_skills} aligns closely with the technical requirements of this role.
+My background includes experience in {skill_text}. I enjoy solving real-world problems by developing reliable and user-friendly software solutions.
 
-Through academic projects and practical development experience, I have developed strong problem-solving abilities and hands-on technical expertise.
+Recently, I developed an AI Resume Analyzer using Python, Flask, HTML, CSS, JavaScript, SQLite, and NLP techniques. This project strengthened my understanding of backend development, frontend design, database management, and application deployment.
 
-I am particularly excited about the opportunity to contribute to innovative projects while continuing to grow professionally within your organization.
+Based on the job description, I believe my technical background and enthusiasm for continuous learning make me a strong candidate for this position.
 
-Thank you for considering my application. I look forward to discussing how my background and skills can contribute to your team.
+I would appreciate the opportunity to discuss how my skills can contribute to your organization.
+
+Thank you for your time and consideration.
 
 Sincerely,
 
-{user_name}
+{candidate_name}
 """
 
-    return cover_letter
+    return cover_letter.strip()

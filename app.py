@@ -4,8 +4,7 @@ from flask import (
     request,
     send_file,
     redirect,
-    session,
-    url_for
+    session
 )
 
 import os
@@ -39,24 +38,46 @@ from utils.auth import (
     login_user
 )
 
-from utils.interview_questions import generate_interview_questions
+from utils.interview_questions import (
+    generate_interview_questions
+)
 
-from utils.cover_letter import generate_cover_letter
+from utils.cover_letter import (
+    generate_cover_letter
+)
+
+# =====================================================
+# Flask Application
+# =====================================================
 
 app = Flask(__name__)
 
 app.secret_key = "resume_analyzer_secret_key"
 
+# =====================================================
+# Upload Folder Configuration
+# =====================================================
+
 UPLOAD_FOLDER = "static/uploads"
+
+os.makedirs(
+    UPLOAD_FOLDER,
+    exist_ok=True
+)
+
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+# =====================================================
+# Initialize Database
+# =====================================================
 
 initialize_database()
 initialize_users_table()
 
+# =====================================================
+# Home Page
+# =====================================================
 
-# =========================
-# HOME PAGE
-# =========================
 @app.route("/")
 def home():
 
@@ -68,46 +89,67 @@ def home():
         user_name=session["user_name"]
     )
 
+# =====================================================
+# Upload Resume
+# =====================================================
 
-# =========================
-# RESUME UPLOAD
-# =========================
 @app.route("/upload", methods=["POST"])
 def upload():
 
     if "user_id" not in session:
         return redirect("/login")
 
-    uploaded_file = request.files["resume"]
+    uploaded_file = request.files.get("resume")
+
+    if uploaded_file is None:
+        return "Please upload a resume."
+
+    if uploaded_file.filename == "":
+        return "Please select a resume."
 
     job_description = request.form.get(
         "job_description",
         ""
     )
 
-    if uploaded_file.filename == "":
-        return "No file selected"
+    filename = uploaded_file.filename
 
     file_path = os.path.join(
         app.config["UPLOAD_FOLDER"],
-        uploaded_file.filename
+        filename
     )
 
     uploaded_file.save(file_path)
 
     extracted_text = ""
 
-    if uploaded_file.filename.endswith(".pdf"):
-        extracted_text = extract_text_from_pdf(file_path)
+    if filename.lower().endswith(".pdf"):
 
-    elif uploaded_file.filename.endswith(".docx"):
-        extracted_text = extract_text_from_docx(file_path)
+        extracted_text = extract_text_from_pdf(
+            file_path
+        )
 
-    skills = extract_skills(extracted_text)
+    elif filename.lower().endswith(".docx"):
 
-    ats_score = calculate_ats_score(skills)
+        extracted_text = extract_text_from_docx(
+            file_path
+        )
 
-    missing_skills = get_missing_skills(skills)
+    else:
+
+        return "Only PDF and DOCX files are supported."
+
+    skills = extract_skills(
+        extracted_text
+    )
+
+    ats_score = calculate_ats_score(
+        skills
+    )
+
+    missing_skills = get_missing_skills(
+        skills
+    )
 
     (
         match_score,
@@ -119,39 +161,41 @@ def upload():
     )
 
     suggestions, rewritten_sentences = generate_suggestions(
-    extracted_text
-)
+        extracted_text
+    )
 
     interview_questions = generate_interview_questions(
-    skills
-)
-    cover_letter = generate_cover_letter(
-    skills,
-    job_description,
-    session.get(
-        "user_name",
-        "Candidate"
+        skills
     )
-)
+
+    cover_letter = generate_cover_letter(
+        skills,
+        job_description,
+        session.get(
+            "user_name",
+            "Candidate"
+        )
+    )
+
     report_path = (
         f"report_{session['user_id']}.pdf"
     )
 
     generate_report(
-    report_path,
-    ats_score,
-    match_score,
-    skills,
-    matched_skills,
-    jd_missing_skills,
-    suggestions,
-    interview_questions,
-    cover_letter
-)
+        report_path,
+        ats_score,
+        match_score,
+        skills,
+        matched_skills,
+        jd_missing_skills,
+        suggestions,
+        interview_questions,
+        cover_letter
+    )
 
     save_analysis(
         session["user_id"],
-        uploaded_file.filename,
+        filename,
         ats_score,
         match_score
     )
@@ -172,10 +216,10 @@ def upload():
         report_ready=True
     )
 
+# =====================================================
+# Download Report
+# =====================================================
 
-# =========================
-# DOWNLOAD REPORT
-# =========================
 @app.route("/download-report")
 def download_report():
 
@@ -186,15 +230,18 @@ def download_report():
         f"report_{session['user_id']}.pdf"
     )
 
+    if not os.path.exists(report_path):
+        return "Report not found."
+
     return send_file(
         report_path,
         as_attachment=True
     )
 
+# =====================================================
+# Analysis History
+# =====================================================
 
-# =========================
-# ANALYSIS HISTORY
-# =========================
 @app.route("/history")
 def history():
 
@@ -210,10 +257,10 @@ def history():
         history=history_data
     )
 
+# =====================================================
+# Register
+# =====================================================
 
-# =========================
-# REGISTER
-# =========================
 @app.route(
     "/register",
     methods=["GET", "POST"]
@@ -235,10 +282,10 @@ def register():
         "register.html"
     )
 
+# =====================================================
+# Login
+# =====================================================
 
-# =========================
-# LOGIN
-# =========================
 @app.route(
     "/login",
     methods=["GET", "POST"]
@@ -259,14 +306,19 @@ def login():
 
             return redirect("/")
 
+        return render_template(
+            "login.html",
+            error="Invalid email or password."
+        )
+
     return render_template(
         "login.html"
     )
 
+# =====================================================
+# Logout
+# =====================================================
 
-# =========================
-# LOGOUT
-# =========================
 @app.route("/logout")
 def logout():
 
@@ -274,9 +326,9 @@ def logout():
 
     return redirect("/login")
 
+# =====================================================
+# Run Application
+# =====================================================
 
-# =========================
-# RUN APPLICATION
-# =========================
 if __name__ == "__main__":
     app.run(debug=True)
